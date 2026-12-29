@@ -76,7 +76,58 @@ describe("myToken", () => {
             // expect(await myTokenC.balance0f(signer1)).equal(hre.ethers.parseUnits("0.5",18));
         });
 
-    })
-       
+    });
+    describe("TransferFrom", () => {
+        it("should emit Approval event", async () => {
+            const signer1 = signers[1];
+            await expect(myTokenC.approve(signer1.address,hre.ethers.parseUnits("10", decimals))
+        )
+        .to.emit(myTokenC,"Approval")
+        .withArgs(signer1.address, hre.ethers.parseUnits("10",decimals));
+        });
+        it("should be reverted with insufficient allowance error", async () => {
+            const signer0 = signers[0];
+            const signer1 = signers[1];
+            await expect(myTokenC
+            .connect(signer1)
+            .transferFrom(
+                signer0.address,
+                signer1.address,
+                hre.ethers.parseUnits("1",decimals)
+            )
+        ).to.be.revertedWith("insufficient allowance");
+        });
+        
+        //과제2
+        it("should transfer tokens from signer0 to signer1 by signer1", async () =>{
+            const signer0 = signers[0];
+            const signer1 = signers[1];
+            const amount = hre.ethers.parseUnits("10", decimals);
+            
+            // signer1에게 권한 부여
+            await myTokenC.connect(signer0).approve(
+                signer1.address,
+                amount
+            );
+            
+            //signer1이 signer0의 토큰을 자기의 주소로 전송
+            await expect(
+                myTokenC.connect(signer1).transferFrom(
+                    signer0.address,
+                    signer1.address,
+                    amount
+                )
+            ).to.emit(myTokenC,"Transfer")
+            .withArgs(signer0.address,signer1.address,amount);
+
+            //잔액 확인
+            expect(await myTokenC.balance0f(signer0.address)).equal(
+                mintingAmount * 10n ** decimals - amount
+            );
+            expect(await myTokenC.balance0f(signer1.address)).equal(
+                amount
+            );
+        });
+    });
 
 });
