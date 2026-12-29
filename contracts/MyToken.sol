@@ -13,11 +13,16 @@ contract MyToken {
     uint256 public totalSupply;
     mapping(address => uint256) public balance0f;
 
-    constructor(string memory _name, string memory _symbol, uint8 _decimal) {
+    constructor(
+        string memory _name,
+        string memory _symbol,
+        uint8 _decimal,
+        uint256 _amount
+    ) {
         name = _name;
         symbol = _symbol;
         decimals = _decimal;
-        _mint(1 * 10 ** uint256(decimals), msg.sender);
+        _mint(_amount * 10 ** uint256(decimals), msg.sender);
     }
     // transaction
     //from, to, data, value, gas, ...
@@ -25,6 +30,13 @@ contract MyToken {
     function _mint(uint256 amount, address owner) internal {
         totalSupply += amount;
         balance0f[owner] += amount;
+    }
+
+    function transfer(uint256 amount, address to) external {
+        require(balance0f[msg.sender] >= amount, "insufficient balance"); // 조건
+
+        balance0f[msg.sender] -= amount;
+        balance0f[to] += amount;
     }
 
     // function totalSupply() external view returns (uint256){
