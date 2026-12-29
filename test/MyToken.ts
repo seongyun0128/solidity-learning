@@ -46,11 +46,26 @@ describe("myToken", () => {
 
     describe("Transfer", () => {
          it("should have 0.5MT", async () => {
+            const signer0 = signers[0]
             const signer1 = signers[1];
-            await myTokenC.transfer(hre.ethers.parseUnits("0.5",decimals),signer1.address);
+            await expect(myTokenC.transfer(
+                hre.ethers.parseUnits("0.5",decimals),
+                signer1.address
+            )).to.emit(myTokenC, "Transfer").withArgs(signer0.address, signer1.address, hre.ethers.parseUnits("0.5", decimals));
+            // const receipt = await tx.wait();
+            // console.log(receipt?.logs);
+
             expect(await myTokenC.balance0f(signer1.address)).equal(
                 hre.ethers.parseUnits("0.5", decimals)
             );
+            
+            // const filter = myTokenC.filters.Transfer(signer0.address);
+            // const logs = await myTokenC.queryFilter(filter,0,"latest"); // 0 부터는 현실적으로 불가능(너무큼)
+            // console.log(logs.length);
+
+            // console.log(logs[0].args.from);
+            // console.log(logs[0].args.to);
+            // console.log(logs[0].args.value);
         });
         
         it("should have be reverted with insufficient balance error",async() => {
